@@ -6,11 +6,11 @@
     <title>Entrenador Código Morse</title>
     <style>
         :root {
-            --bg-color: #0f1115;
-            --card-bg: #181b20;
+            --bg-color: #0b0d10;
+            --card-bg: #14171d;
             --accent: #00ffaa;
             --text: #ffffff;
-            --dim: #333a42;
+            --dim: #2a323d;
         }
 
         * {
@@ -47,7 +47,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid #282d35;
+            border: 1px solid #21262d;
         }
 
         #code-preview {
@@ -62,8 +62,8 @@
             max-width: 380px;
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 10px;
-            border: 1px solid #282d35;
+            padding: 15px 10px;
+            border: 1px solid #21262d;
             display: flex;
             justify-content: center;
         }
@@ -71,32 +71,35 @@
         svg {
             width: 100%;
             height: auto;
-            max-height: 420px;
+            max-height: 440px;
         }
 
-        /* Nodos del mapa */
+        /* Estilo PCB / Circuito */
         circle, rect {
             fill: #1a202c;
             stroke: var(--dim);
             stroke-width: 2;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
         }
 
         text {
             fill: #8a94a6;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
             text-anchor: middle;
             dominant-baseline: central;
         }
 
-        line {
+        path.wire {
+            fill: none;
             stroke: var(--dim);
             stroke-width: 2;
-            transition: all 0.2s ease;
+            stroke-linecap: square;
+            stroke-linejoin: miter;
+            transition: all 0.15s ease;
         }
 
-        /* Iluminación de nodos activos */
+        /* Nodos e hilos activos (Neón) */
         .active-node circle, .active-node rect {
             fill: var(--accent);
             stroke: var(--accent);
@@ -107,6 +110,11 @@
             fill: #000000;
         }
 
+        .active-wire {
+            stroke: var(--accent) !important;
+            filter: drop-shadow(0px 0px 4px var(--accent));
+        }
+
         .bottom-area {
             width: 100%;
             max-width: 380px;
@@ -114,24 +122,23 @@
             gap: 10px;
         }
 
-        /* Botón Telégrafo Mínimo */
         #telegraph-btn {
             flex: 1;
             height: 90px;
-            background: radial-gradient(circle, #2a303c 0%, #1a1d24 100%);
-            border: 2px solid #3a4250;
+            background: radial-gradient(circle, #222730 0%, #15181f 100%);
+            border: 2px solid #2f3642;
             border-radius: 20px;
             cursor: pointer;
             outline: none;
-            box-shadow: 0 6px 0 #0f1115, 0 10px 15px rgba(0,0,0,0.5);
+            box-shadow: 0 6px 0 #0b0d10, 0 10px 15px rgba(0,0,0,0.5);
             touch-action: manipulation;
         }
 
         #telegraph-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 2px 0 #0f1115, 0 4px 8px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 0 #0b0d10, 0 4px 8px rgba(0,0,0,0.5);
             border-color: var(--accent);
-            background: radial-gradient(circle, #323b4a 0%, #202530 100%);
+            background: radial-gradient(circle, #2b3340 0%, #1b2029 100%);
         }
 
         .clear-btn {
@@ -153,64 +160,82 @@
     <div id="code-preview">Código: </div>
 
     <div class="tree-card">
-        <svg viewBox="0 0 300 360">
-            <!-- Conexiones -->
-            <!-- Nivel 0 a Nivel 1 -->
-            <line id="line-t" x1="150" y1="20" x2="100" y2="70" />
-            <line id="line-e" x1="150" y1="20" x2="200" y2="70" />
+        <svg viewBox="0 0 320 380">
+            <!-- PISTAS DE CIRCUITO (Ángulos de 90 grados exactos estilo PCB) -->
+            <!-- Raíz a T y E -->
+            <path id="wire--" class="wire" d="M 160,25 L 160,45 L 90,45 L 90,65" />
+            <path id="wire-." class="wire" d="M 160,25 L 160,45 L 230,45 L 230,65" />
 
-            <!-- Nivel 1 a Nivel 2 -->
-            <line id="line-m" x1="100" y1="70" x2="60" y2="130" />
-            <line id="line-g" x1="100" y1="70" x2="110" y2="130" />
-            <line id="line-a" x1="200" y1="70" x2="190" y2="130" />
-            <line id="line-i" x1="200" y1="70" x2="240" y2="130" />
+            <!-- Rama T -> M y G -->
+            <path id="wire---" class="wire" d="M 90,77 L 90,100 L 50,100 L 50,120" />
+            <path id="wire--." class="wire" d="M 90,77 L 90,100 L 130,100 L 130,120" />
 
-            <!-- Nivel 2 a Nivel 3 -->
-            <line id="line-o" x1="60" y1="130" x2="30" y2="190" />
-            <line id="line-z" x1="110" y1="130" x2="90" y2="190" />
-            <line id="line-k" x1="110" y1="130" x2="125" y2="190" />
-            <line id="line-n" x1="190" y1="130" x2="175" y2="190" />
-            <line id="line-r" x1="190" y1="130" x2="210" y2="190" />
-            <line id="line-s" x1="240" y1="130" x2="270" y2="190" />
+            <!-- Rama E -> A y I -->
+            <path id="wire.-" class="wire" d="M 230,77 L 230,100 L 190,100 L 190,120" />
+            <path id="wire.." class="wire" d="M 230,77 L 230,100 L 270,100 L 270,120" />
 
-            <!-- Nivel 3 a Nivel 4 (Ramas seleccionadas de la placa) -->
-            <line id="line-q" x1="30" y1="190" x2="30" y2="240" />
-            <line id="line-y" x1="125" y1="190" x2="105" y2="240" />
-            <line id="line-c" x1="125" y1="190" x2="140" y2="240" />
-            <line id="line-d" x1="175" y1="190" x2="160" y2="240" />
-            <line id="line-w" x1="190" y1="130" x2="190" y2="240" />
-            <line id="line-u" x1="240" y1="130" x2="230" y2="240" />
-            <line id="line-h" x1="270" y1="190" x2="280" y2="240" />
+            <!-- Rama M -> O -->
+            <path id="wire----" class="wire" d="M 50,132 L 50,170 L 30,170 L 30,190" />
 
-            <!-- Nodos (Inicio/Antena) -->
-            <g id="node-root" class="active-node"><circle cx="150" cy="20" r="10"/><text x="150" y="20">♁</text></g>
+            <!-- Rama G -> Z y K -->
+            <path id="wire--.." class="wire" d="M 130,132 L 130,170 L 95,170 L 95,190" />
+            <path id="wire--.-" class="wire" d="M 130,132 L 130,170 L 150,170 L 150,190" />
+
+            <!-- Rama A -> N y R -->
+            <path id="wire-.-" class="wire" d="M 190,132 L 190,170 L 170,170 L 170,190" />
+            <path id="wire.-." class="wire" d="M 190,132 L 190,170 L 210,170 L 210,190" />
+
+            <!-- Rama I -> S -->
+            <path id="wire..." class="wire" d="M 270,132 L 270,170 L 290,170 L 290,190" />
+
+            <!-- Rama Z -> Y -->
+            <path id="wire--.--" class="wire" d="M 95,202 L 95,230 L 75,230 L 75,250" />
+            <!-- Rama Z -> C -->
+            <path id="wire--.-." class="wire" d="M 95,202 L 95,230 L 115,230 L 115,250" />
+
+            <!-- Rama K -> X -->
+            <path id="wire--.--" class="wire" d="M 150,202 L 150,250" /> <!-- Nota: K se bifurca directo -->
+
+            <!-- Rama N -> D -->
+            <path id="wire-...-" class="wire" d="M 170,202 L 170,250" />
+
+            <!-- Rama R -> W -->
+            <path id="wire.--" class="wire" d="M 210,202 L 210,250" />
+
+            <!-- Rama S -> H y U (Ajustado simétrico) -->
+            <path id="wire..-" class="wire" d="M 290,202 L 290,230 L 260,230 L 260,250" />
+            <path id="wire...." class="wire" d="M 290,202 L 290,230 L 310,230 L 310,250" />
+
+
+            <!-- NODOS (Rectángulos = Raya, Círculos = Punto) -->
+            <g id="node-root" class="active-node"><circle cx="160" cy="25" r="10"/><text x="160" y="25">♁</text></g>
 
             <!-- Nivel 1 -->
-            <g id="node--" class="node-item"><rect x="88" y="58" width="24" height="24" rx="6"/><text x="100" y="70">T</text></g>
-            <g id="node-." class="node-item"><circle cx="200" cy="70" r="12"/><text x="200" y="70">E</text></g>
+            <g id="node--" class="node-item"><rect x="78" y="65" width="24" height="24" rx="4"/><text x="90" y="77">T</text></g>
+            <g id="node-." class="node-item"><circle cx="230" cy="77" r="12"/><text x="230" y="77">E</text></g>
 
             <!-- Nivel 2 -->
-            <g id="node---" class="node-item"><rect x="48" y="118" width="24" height="24" rx="6"/><text x="60" y="130">M</text></g>
-            <g id="node--." class="node-item"><circle cx="110" cy="130" r="12"/><text x="110" y="130">G</text></g>
-            <g id="node.-" class="node-item"><rect x="178" y="118" width="24" height="24" rx="6"/><text x="190" y="130">A</text></g>
-            <g id="node.." class="node-item"><circle cx="240" cy="130" r="12"/><text x="240" y="130">I</text></g>
+            <g id="node---" class="node-item"><rect x="38" y="120" width="24" height="24" rx="4"/><text x="50" y="132">M</text></g>
+            <g id="node--." class="node-item"><circle cx="130" cy="132" r="12"/><text x="130" y="132">G</text></g>
+            <g id="node.-" class="node-item"><rect x="178" y="120" width="24" height="24" rx="4"/><text x="190" y="132">A</text></g>
+            <g id="node.." class="node-item"><circle cx="270" cy="132" r="12"/><text x="270" y="132">I</text></g>
 
             <!-- Nivel 3 -->
-            <g id="node----" class="node-item"><rect x="18" y="178" width="24" height="24" rx="6"/><text x="30" y="190">O</text></g>
-            <g id="node--.." class="node-item"><circle cx="90" cy="190" r="12"/><text x="90" y="190">Z</text></g>
-            <g id="node--.-" class="node-item"><rect x="113" y="178" width="24" height="24" rx="6"/><text x="125" y="190">K</text></g>
-            <g id="node.-." class="node-item"><circle cx="210" cy="190" r="12"/><text x="210" y="190">R</text></g>
-            <g id="node-.-" class="node-item"><rect x="163" y="178" width="24" height="24" rx="6"/><text x="175" y="190">N</text></g>
-            <g id="node..." class="node-item"><circle cx="270" cy="190" r="12"/><text x="270" y="190">S</text></g>
+            <g id="node----" class="node-item"><rect x="18" y="190" width="24" height="24" rx="4"/><text x="30" y="202">O</text></g>
+            <g id="node--.." class="node-item"><circle cx="95" cy="202" r="12"/><text x="95" y="202">Z</text></g>
+            <g id="node--.-" class="node-item"><rect x="138" y="190" width="24" height="24" rx="4"/><text x="150" y="202">K</text></g>
+            <g id="node-.-" class="node-item"><rect x="158" y="190" width="24" height="24" rx="4"/><text x="170" y="202">N</text></g>
+            <g id="node.-." class="node-item"><circle cx="210" cy="202" r="12"/><text x="210" y="202">R</text></g>
+            <g id="node..." class="node-item"><circle cx="290" cy="202" r="12"/><text x="290" y="202">S</text></g>
 
-            <!-- Nivel 4 (Letras finales) -->
-            <g id="node----.-" class="node-item"><rect x="18" y="228" width="24" height="24" rx="6"/><text x="30" y="240">Q</text></g>
-            <g id="node--.--" class="node-item"><rect x="93" y="228" width="24" height="24" rx="6"/><text x="105" y="240">Y</text></g>
-            <g id="node--.-." class="node-item"><circle cx="140" cy="240" r="12"/><text x="140" y="240">C</text></g>
-            <g id="node-.--" class="node-item"><rect x="148" y="228" width="24" height="24" rx="6"/><text x="160" y="240">X</text></g>
-            <g id="node-..-" class="node-item"><rect x="178" y="228" width="24" height="24" rx="6"/><text x="190" y="240">W</text></g>
-            <g id="node..-." class="node-item"><circle cx="230" cy="240" r="12"/><text x="230" y="240">U</text></g>
-            <g id="node...." class="node-item"><circle cx="280" cy="240" r="12"/><text x="280" y="240">H</text></g>
+            <!-- Nivel 4 -->
+            <g id="node--.--" class="node-item"><rect x="63" y="250" width="24" height="24" rx="4"/><text x="75" y="262">Y</text></g>
+            <g id="node--.-." class="node-item"><circle cx="115" cy="262" r="12"/><text x="115" y="262">C</text></g>
+            <g id="node---.-" class="node-item"><rect x="138" y="250" width="24" height="24" rx="4"/><text x="150" y="262">Q</text></g>
+            <g id="node-...-" class="node-item"><rect x="158" y="250" width="24" height="24" rx="4"/><text x="170" y="262">D</text></g>
+            <g id="node.--" class="node-item"><rect x="198" y="250" width="24" height="24" rx="4"/><text x="210" y="262">W</text></g>
+            <g id="node..-" class="node-item"><rect x="248" y="250" width="24" height="24" rx="4"/><text x="260" y="262">U</text></g>
+            <g id="node...." class="node-item"><circle cx="310" cy="262" r="12"/><text x="310" y="262">H</text></g>
         </svg>
     </div>
 
@@ -229,7 +254,7 @@
         };
 
         let currentSequence = '';
-        let fullText = '';
+        let fullText = '_';
         let pressStartTime = 0;
         let confirmTimer = null;
 
@@ -258,7 +283,6 @@
 
         const btn = document.getElementById('telegraph-btn');
 
-        // Manejo de eventos táctiles/mouse
         const handlePressStart = (e) => {
             e.preventDefault();
             clearTimeout(confirmTimer);
@@ -271,7 +295,7 @@
             stopBeep();
             const duration = Date.now() - pressStartTime;
             
-            if (duration < 30) return; // Ignorar toques accidentales muy breves
+            if (duration < 30) return;
 
             if (duration < 220) {
                 currentSequence += '.';
@@ -280,9 +304,7 @@
             }
 
             updateTreeUI();
-            
-            // Pausa de 1 segundo para confirmar letra
-            confirmTimer = setTimeout(confirmLetter, 1000);
+            confirmTimer = setTimeout(confirmLetter, 1100);
         };
 
         btn.addEventListener('mousedown', handlePressStart);
@@ -293,14 +315,16 @@
         function updateTreeUI() {
             document.getElementById('code-preview').innerText = 'Código: ' + currentSequence;
             
-            // Limpiar resaltados previos
+            // Limpiar iluminaciones previas
             document.querySelectorAll('.active-node').forEach(el => el.classList.remove('active-node'));
+            document.querySelectorAll('.active-wire').forEach(el => el.classList.remove('active-wire'));
 
-            // Activar nodo actual
+            // Activar nodo y cable actual
             const currentNode = document.getElementById('node-' + currentSequence);
-            if (currentNode) {
-                currentNode.classList.add('active-node');
-            }
+            const currentWire = document.getElementById('wire-' + currentSequence);
+
+            if (currentNode) currentNode.classList.add('active-node');
+            if (currentWire) currentWire.classList.add('active-wire');
         }
 
         function confirmLetter() {
@@ -312,8 +336,9 @@
             currentSequence = '';
             document.getElementById('code-preview').innerText = 'Código: ';
             
-            // Volver la luz a la raíz (Antena)
+            // Regresar a la antena raíz
             document.querySelectorAll('.active-node').forEach(el => el.classList.remove('active-node'));
+            document.querySelectorAll('.active-wire').forEach(el => el.classList.remove('active-wire'));
             document.getElementById('node-root').classList.add('active-node');
         }
 
@@ -323,6 +348,7 @@
             document.getElementById('text-display').innerText = fullText;
             document.getElementById('code-preview').innerText = 'Código: ';
             document.querySelectorAll('.active-node').forEach(el => el.classList.remove('active-node'));
+            document.querySelectorAll('.active-wire').forEach(el => el.classList.remove('active-wire'));
             document.getElementById('node-root').classList.add('active-node');
         }
     </script>
