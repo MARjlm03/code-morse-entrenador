@@ -2,15 +2,21 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Entrenador Código Morse</title>
     <style>
         :root {
-            --bg-color: #121212;
-            --card-bg: #1e1e1e;
-            --accent: #00ffcc;
+            --bg-color: #0f1115;
+            --card-bg: #181b20;
+            --accent: #00ffaa;
             --text: #ffffff;
-            --dim: #555555;
+            --dim: #333a42;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
@@ -18,184 +24,306 @@
             background-color: var(--bg-color);
             color: var(--text);
             margin: 0;
+            padding: 15px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
             min-height: 100vh;
-            padding: 20px;
-            box-sizing: border-box;
         }
 
-        header {
-            text-align: center;
-        }
-
-        #display {
-            font-size: 2.5rem;
+        #text-display {
+            font-size: 2rem;
             font-weight: bold;
-            letter-spacing: 2px;
-            min-height: 3rem;
             color: var(--accent);
             background: var(--card-bg);
-            padding: 10px 20px;
+            padding: 12px 20px;
             border-radius: 12px;
             width: 100%;
-            max-width: 400px;
+            max-width: 380px;
             text-align: center;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #282d35;
         }
 
-        #current-path {
-            font-size: 1.2rem;
-            color: #aaa;
-            margin-top: 10px;
-            height: 1.5rem;
+        #code-preview {
+            font-size: 1.1rem;
+            color: #8a94a6;
+            margin-top: -10px;
+            height: 24px;
         }
 
-        .tree-container {
+        .tree-card {
             width: 100%;
-            max-width: 400px;
+            max-width: 380px;
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            text-align: center;
+            padding: 10px;
+            border: 1px solid #282d35;
+            display: flex;
+            justify-content: center;
         }
 
-        .node {
-            display: inline-block;
-            padding: 8px 12px;
-            margin: 4px;
-            border: 2px solid var(--dim);
-            border-radius: 8px;
-            font-weight: bold;
+        svg {
+            width: 100%;
+            height: auto;
+            max-height: 420px;
+        }
+
+        /* Nodos del mapa */
+        circle, rect {
+            fill: #1a202c;
+            stroke: var(--dim);
+            stroke-width: 2;
             transition: all 0.2s ease;
         }
 
-        .node.active {
-            border-color: var(--accent);
-            background-color: var(--accent);
-            color: #000;
-            box-shadow: 0 0 12px var(--accent);
-        }
-
-        .controls {
-            display: flex;
-            gap: 15px;
-            width: 100%;
-            max-width: 400px;
-            margin-top: 20px;
-        }
-
-        button {
-            flex: 1;
-            padding: 20px;
-            font-size: 1.5rem;
+        text {
+            fill: #8a94a6;
+            font-size: 13px;
             font-weight: bold;
-            border: none;
-            border-radius: 12px;
-            background: #2a2a2a;
-            color: var(--text);
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        line {
+            stroke: var(--dim);
+            stroke-width: 2;
+            transition: all 0.2s ease;
+        }
+
+        /* Iluminación de nodos activos */
+        .active-node circle, .active-node rect {
+            fill: var(--accent);
+            stroke: var(--accent);
+            filter: drop-shadow(0px 0px 8px var(--accent));
+        }
+
+        .active-node text {
+            fill: #000000;
+        }
+
+        .bottom-area {
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Botón Telégrafo Mínimo */
+        #telegraph-btn {
+            flex: 1;
+            height: 90px;
+            background: radial-gradient(circle, #2a303c 0%, #1a1d24 100%);
+            border: 2px solid #3a4250;
+            border-radius: 20px;
             cursor: pointer;
+            outline: none;
+            box-shadow: 0 6px 0 #0f1115, 0 10px 15px rgba(0,0,0,0.5);
             touch-action: manipulation;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
 
-        button:active {
-            background: var(--accent);
-            color: #000;
-            transform: scale(0.98);
+        #telegraph-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0f1115, 0 4px 8px rgba(0,0,0,0.5);
+            border-color: var(--accent);
+            background: radial-gradient(circle, #323b4a 0%, #202530 100%);
         }
 
-        .btn-reset {
-            background: #331111;
+        .clear-btn {
+            width: 60px;
+            height: 90px;
+            background: #251618;
+            border: 1px solid #4a2024;
+            border-radius: 16px;
             color: #ff5555;
-            flex: 0.5;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h2>Aprende Código Morse</h2>
-        <div id="display">_</div>
-        <div id="current-path">Código: </div>
-    </header>
+    <div id="text-display">_</div>
+    <div id="code-preview">Código: </div>
 
-    <div class="tree-container">
-        <p style="font-size: 0.85rem; color: #888;">Navega el árbol con los botones abajo</p>
-        <div id="tree-view"></div>
+    <div class="tree-card">
+        <svg viewBox="0 0 300 360">
+            <!-- Conexiones -->
+            <!-- Nivel 0 a Nivel 1 -->
+            <line id="line-t" x1="150" y1="20" x2="100" y2="70" />
+            <line id="line-e" x1="150" y1="20" x2="200" y2="70" />
+
+            <!-- Nivel 1 a Nivel 2 -->
+            <line id="line-m" x1="100" y1="70" x2="60" y2="130" />
+            <line id="line-g" x1="100" y1="70" x2="110" y2="130" />
+            <line id="line-a" x1="200" y1="70" x2="190" y2="130" />
+            <line id="line-i" x1="200" y1="70" x2="240" y2="130" />
+
+            <!-- Nivel 2 a Nivel 3 -->
+            <line id="line-o" x1="60" y1="130" x2="30" y2="190" />
+            <line id="line-z" x1="110" y1="130" x2="90" y2="190" />
+            <line id="line-k" x1="110" y1="130" x2="125" y2="190" />
+            <line id="line-n" x1="190" y1="130" x2="175" y2="190" />
+            <line id="line-r" x1="190" y1="130" x2="210" y2="190" />
+            <line id="line-s" x1="240" y1="130" x2="270" y2="190" />
+
+            <!-- Nivel 3 a Nivel 4 (Ramas seleccionadas de la placa) -->
+            <line id="line-q" x1="30" y1="190" x2="30" y2="240" />
+            <line id="line-y" x1="125" y1="190" x2="105" y2="240" />
+            <line id="line-c" x1="125" y1="190" x2="140" y2="240" />
+            <line id="line-d" x1="175" y1="190" x2="160" y2="240" />
+            <line id="line-w" x1="190" y1="130" x2="190" y2="240" />
+            <line id="line-u" x1="240" y1="130" x2="230" y2="240" />
+            <line id="line-h" x1="270" y1="190" x2="280" y2="240" />
+
+            <!-- Nodos (Inicio/Antena) -->
+            <g id="node-root" class="active-node"><circle cx="150" cy="20" r="10"/><text x="150" y="20">♁</text></g>
+
+            <!-- Nivel 1 -->
+            <g id="node--" class="node-item"><rect x="88" y="58" width="24" height="24" rx="6"/><text x="100" y="70">T</text></g>
+            <g id="node-." class="node-item"><circle cx="200" cy="70" r="12"/><text x="200" y="70">E</text></g>
+
+            <!-- Nivel 2 -->
+            <g id="node---" class="node-item"><rect x="48" y="118" width="24" height="24" rx="6"/><text x="60" y="130">M</text></g>
+            <g id="node--." class="node-item"><circle cx="110" cy="130" r="12"/><text x="110" y="130">G</text></g>
+            <g id="node.-" class="node-item"><rect x="178" y="118" width="24" height="24" rx="6"/><text x="190" y="130">A</text></g>
+            <g id="node.." class="node-item"><circle cx="240" cy="130" r="12"/><text x="240" y="130">I</text></g>
+
+            <!-- Nivel 3 -->
+            <g id="node----" class="node-item"><rect x="18" y="178" width="24" height="24" rx="6"/><text x="30" y="190">O</text></g>
+            <g id="node--.." class="node-item"><circle cx="90" cy="190" r="12"/><text x="90" y="190">Z</text></g>
+            <g id="node--.-" class="node-item"><rect x="113" y="178" width="24" height="24" rx="6"/><text x="125" y="190">K</text></g>
+            <g id="node.-." class="node-item"><circle cx="210" cy="190" r="12"/><text x="210" y="190">R</text></g>
+            <g id="node-.-" class="node-item"><rect x="163" y="178" width="24" height="24" rx="6"/><text x="175" y="190">N</text></g>
+            <g id="node..." class="node-item"><circle cx="270" cy="190" r="12"/><text x="270" y="190">S</text></g>
+
+            <!-- Nivel 4 (Letras finales) -->
+            <g id="node----.-" class="node-item"><rect x="18" y="228" width="24" height="24" rx="6"/><text x="30" y="240">Q</text></g>
+            <g id="node--.--" class="node-item"><rect x="93" y="228" width="24" height="24" rx="6"/><text x="105" y="240">Y</text></g>
+            <g id="node--.-." class="node-item"><circle cx="140" cy="240" r="12"/><text x="140" y="240">C</text></g>
+            <g id="node-.--" class="node-item"><rect x="148" y="228" width="24" height="24" rx="6"/><text x="160" y="240">X</text></g>
+            <g id="node-..-" class="node-item"><rect x="178" y="228" width="24" height="24" rx="6"/><text x="190" y="240">W</text></g>
+            <g id="node..-." class="node-item"><circle cx="230" cy="240" r="12"/><text x="230" y="240">U</text></g>
+            <g id="node...." class="node-item"><circle cx="280" cy="240" r="12"/><text x="280" y="240">H</text></g>
+        </svg>
     </div>
 
-    <div class="controls">
-        <button onclick="inputSignal('.')">• (Punto)</button>
-        <button onclick="inputSignal('-')">— (Raya)</button>
-        <button class="btn-reset" onclick="resetCurrent()">C</button>
+    <div class="bottom-area">
+        <button id="telegraph-btn" aria-label="Telégrafo Morse"></button>
+        <button class="clear-btn" onclick="clearAll()">C</button>
     </div>
 
     <script>
-        // Estructura del Árbol Morse (Izquierda = Raya, Derecha = Punto)
-        const morseTree = {
-            '': {
-                '.': 'E', '-': 'T',
-                '..': 'I', '.-': 'A', '-.': 'N', '--': 'M',
-                '...': 'S', '..-': 'U', '.-.': 'R', '.--': 'W',
-                '-..': 'D', '-.-': 'K', '--.': 'G', '---': 'O',
-                '....': 'H', '...-': 'V', '..-.': 'F', '.-..': 'L',
-                '.--.': 'P', '.---': 'J', '-...': 'B', '-..-': 'X',
-                '-.-.': 'C', '-.--': 'Y', '--..': 'Z', '---.': 'Q'
-            }
+        const morseMap = {
+            '.-': 'A', '-...': 'B', '-.-.': 'C', '-..': 'D', '.': 'E',
+            '..-.': 'F', '--.': 'G', '....': 'H', '..': 'I', '.---': 'J',
+            '-.-': 'K', '.-..': 'L', '--': 'M', '-.': 'N', '---': 'O',
+            '.--.': 'P', '--.-': 'Q', '.-.': 'R', '...': 'S', '-': 'T',
+            '..-': 'U', '...-': 'V', '.--': 'W', '-..-': 'X', '-.--': 'Y', '--..': 'Z'
         };
 
-        let currentCode = '';
-        let decodedText = '';
-        let timeoutId = null;
+        let currentSequence = '';
+        let fullText = '';
+        let pressStartTime = 0;
+        let confirmTimer = null;
 
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let oscillator = null;
+        let gainNode = null;
 
-        function playBeep(duration) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.frequency.value = 600; // Tono en Hz
-            osc.start();
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            setTimeout(() => {
-                osc.stop();
-            }, duration);
+        function startBeep() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            oscillator = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+            oscillator.frequency.value = 650;
+            gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
         }
 
-        function inputSignal(symbol) {
-            playBeep(symbol === '.' ? 80 : 240);
-            currentCode += symbol;
-            updateUI();
+        function stopBeep() {
+            if (oscillator) {
+                oscillator.stop();
+                oscillator.disconnect();
+                oscillator = null;
+            }
+        }
 
-            clearTimeout(timeoutId);
-            // Si pasan 1.2 segundos sin pulsar nada, se confirma la letra
-            timeoutId = setTimeout(confirmLetter, 1200);
+        const btn = document.getElementById('telegraph-btn');
+
+        // Manejo de eventos táctiles/mouse
+        const handlePressStart = (e) => {
+            e.preventDefault();
+            clearTimeout(confirmTimer);
+            pressStartTime = Date.now();
+            startBeep();
+        };
+
+        const handlePressEnd = (e) => {
+            e.preventDefault();
+            stopBeep();
+            const duration = Date.now() - pressStartTime;
+            
+            if (duration < 30) return; // Ignorar toques accidentales muy breves
+
+            if (duration < 220) {
+                currentSequence += '.';
+            } else {
+                currentSequence += '-';
+            }
+
+            updateTreeUI();
+            
+            // Pausa de 1 segundo para confirmar letra
+            confirmTimer = setTimeout(confirmLetter, 1000);
+        };
+
+        btn.addEventListener('mousedown', handlePressStart);
+        btn.addEventListener('mouseup', handlePressEnd);
+        btn.addEventListener('touchstart', handlePressStart);
+        btn.addEventListener('touchend', handlePressEnd);
+
+        function updateTreeUI() {
+            document.getElementById('code-preview').innerText = 'Código: ' + currentSequence;
+            
+            // Limpiar resaltados previos
+            document.querySelectorAll('.active-node').forEach(el => el.classList.remove('active-node'));
+
+            // Activar nodo actual
+            const currentNode = document.getElementById('node-' + currentSequence);
+            if (currentNode) {
+                currentNode.classList.add('active-node');
+            }
         }
 
         function confirmLetter() {
-            const letter = morseTree[''][currentCode];
+            const letter = morseMap[currentSequence];
             if (letter) {
-                decodedText += letter;
-                document.getElementById('display').innerText = decodedText;
+                fullText = (fullText === '_') ? letter : fullText + letter;
+                document.getElementById('text-display').innerText = fullText;
             }
-            currentCode = '';
-            updateUI();
+            currentSequence = '';
+            document.getElementById('code-preview').innerText = 'Código: ';
+            
+            // Volver la luz a la raíz (Antena)
+            document.querySelectorAll('.active-node').forEach(el => el.classList.remove('active-node'));
+            document.getElementById('node-root').classList.add('active-node');
         }
 
-        function resetCurrent() {
-            currentCode = '';
-            decodedText = '';
-            document.getElementById('display').innerText = '_';
-            updateUI();
-        }
-
-        function updateUI() {
-            document.getElementById('current-path').innerText = 'Código: ' + currentCode;
+        function clearAll() {
+            currentSequence = '';
+            fullText = '_';
+            document.getElementById('text-display').innerText = fullText;
+            document.getElementById('code-preview').innerText = 'Código: ';
+            document.querySelectorAll('.active-node').forEach(el => el.classList.remove('active-node'));
+            document.getElementById('node-root').classList.add('active-node');
         }
     </script>
 </body>
